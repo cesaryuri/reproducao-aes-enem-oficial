@@ -1,0 +1,4 @@
+Modelo,Cenario,C1,C2,C3,C4,C5,Media_Weighted_F1
+bertugues,zero_shot,0.295,0.565,0.221,0.369,0.272,0.344
+bertugues,pretrained_ft,0.372,0.625,0.195,0.376,0.373,0.388
+bertugues,exclusive_ft,0.288,0.595,0.161,0.279,0.187,0.302

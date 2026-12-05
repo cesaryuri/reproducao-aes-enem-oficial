@@ -1,0 +1,26 @@
+Competencia,Feature,Coef_ZScore,R2
+C1,Words per essay,28.732,0.327
+C1,Content words count,-25.822,0.327
+C1,Hapax ratio,-7.939,0.327
+C1,Type-token ratio,5.144,0.327
+C1,Content words ratio,5.135,0.327
+C2,Content words count,39.988,0.333
+C2,Words per essay,-39.288,0.333
+C2,Sentences per essay,13.637,0.333
+C2,Long words ratio (>=7 chars),5.697,0.333
+C2,Sentence length (words),5.191,0.333
+C3,Content words count,89.902,0.361
+C3,Words per essay,-71.679,0.361
+C3,Hapax ratio,-13.445,0.361
+C3,Type-token ratio,12.671,0.361
+C3,Content words ratio,-12.508,0.361
+C4,Words per essay,32.992,0.425
+C4,Content words count,-28.598,0.425
+C4,Long words ratio (>=7 chars),6.257,0.425
+C4,Characters per essay,6.036,0.425
+C4,Hapax ratio,-5.556,0.425
+C5,Content words count,-37.049,0.405
+C5,Words per essay,22.998,0.405
+C5,Type-token ratio,-18.815,0.405
+C5,Characters per essay,15.936,0.405
+C5,Commas per sentence,10.07,0.405

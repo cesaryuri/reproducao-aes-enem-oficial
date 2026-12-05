@@ -1,0 +1,23 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache Python e Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Cache de modelos pesados / Hugging Face local
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Logs e arquivos temporários do SO
+*.log
+.DS_Store
+Thumbs.db
+.vscode/

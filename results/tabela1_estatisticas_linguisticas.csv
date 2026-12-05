@@ -1,0 +1,10 @@
+Metrica,Official_ENEM_Reproduzido,Mock_Exams_Artigo
+Characters per essay,2184.268,1653.1
+Words per essay,331.573,263.8
+Sentences per essay,11.885,9.7
+Average word length,5.34,5.13
+Type-token ratio,0.583,0.619
+Hapax ratio,0.434,0.472
+Commas per sentence,2.529,2.14
+Connectives per 100 words,8.095,8.29
+Sentence length (words),28.755,29.4
