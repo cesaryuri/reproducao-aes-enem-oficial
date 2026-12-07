@@ -1,6 +1,16 @@
-Modelo,Competencia,ZeroShot_vs_PretrainedFT_Sig,ExclusiveFT_vs_PretrainedFT_Sig
-bertugues,C1,Não,Não
-bertugues,C2,Não,Não
-bertugues,C3,Não,Não
-bertugues,C4,Não,Não
-bertugues,C5,Não,Sim
+Modelo,Competencia,ZeroShot_vs_PretrainedFT_Sig,ExclusiveFT_vs_PretrainedFT_Sig,CI_ZeroShot,CI_PretrainedFT,CI_ExclusiveFT
+bertugues,C1,Não,Não,"[0.176, 0.585]","[0.208, 0.675]","[-0.109, 0.309]"
+bertugues,C2,Não,Não,"[0.075, 0.644]","[0.139, 0.758]","[0.022, 0.646]"
+bertugues,C3,Não,Não,"[-0.073, 0.595]","[-0.059, 0.635]","[0.000, 0.383]"
+bertugues,C4,Não,Não,"[0.401, 0.773]","[0.508, 0.819]","[0.066, 0.545]"
+bertugues,C5,Não,Sim,"[-0.005, 0.537]","[0.180, 0.775]","[-0.028, 0.124]"
+bertimbau,C1,Não,Sim,"[0.150, 0.589]","[0.157, 0.600]","[0.000, 0.000]"
+bertimbau,C2,Não,Sim,"[-0.037, 0.543]","[0.064, 0.639]","[-0.082, 0.000]"
+bertimbau,C3,Não,Sim,"[0.073, 0.677]","[0.231, 0.682]","[0.000, 0.000]"
+bertimbau,C4,Não,Não,"[0.397, 0.799]","[0.433, 0.814]","[0.260, 0.628]"
+bertimbau,C5,Não,Não,"[-0.118, 0.303]","[0.095, 0.727]","[0.090, 0.680]"
+mbert,C1,Não,Sim,"[0.255, 0.690]","[0.191, 0.645]","[0.000, 0.000]"
+mbert,C2,Não,Não,"[0.117, 0.580]","[0.146, 0.782]","[0.053, 0.680]"
+mbert,C3,Não,Sim,"[0.238, 0.593]","[0.266, 0.713]","[0.000, 0.000]"
+mbert,C4,Não,Sim,"[0.424, 0.763]","[0.562, 0.845]","[0.011, 0.513]"
+mbert,C5,Sim,Sim,"[0.011, 0.046]","[0.000, 0.000]","[0.052, 0.744]"

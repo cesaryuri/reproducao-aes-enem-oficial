@@ -1,7 +1,9 @@
-# Ambientes virtuais
+# Ambientes virtuais e variáveis de ambiente
 .venv/
 venv/
 env/
+.env
+.env.*
 
 # Cache Python e Jupyter
 __pycache__/

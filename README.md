@@ -1,158 +1,112 @@
-# Reprodução Passo a Passo — *Evaluating Automated Scoring Models on Official ENEM Essays* (PROPOR 2026)
+# Replicação e Melhorias — *Evaluating Automated Scoring Models on Official ENEM Essays* (PROPOR 2026)
 
 > **Universidade Federal Rural de Pernambuco (UFRPE) — Unidade Acadêmica de Belo Jardim (UABJ)**  
-> **Disciplina:** Mineração de Texto | **Professor:** Dr. Anderson Cavalcanti  
-> **Artigo reproduzido:** Laís Nuto Rossman, Igor Cataneo Silveira e Denis Deratani Mauá (IME-USP), *Proceedings of the 17th International Conference on Computational Processing of Portuguese (PROPOR 2026)*, ACL Anthology, págs. 161–171.
+> **Disciplina:** Mineração de Texto (2026.2) | **Professor:** Dr. Anderson Cavalcanti  
+> **Autores da Replicação e Extensão:** Ítalo Ryan Pimentel · Cesar Yuri e Silva Santos  
+> **Artigo base:** Laís Nuto Rossman, Igor Cataneo Silveira e Denis Deratani Mauá (IME-USP), *Proceedings of the 17th International Conference on Computational Processing of Portuguese (PROPOR 2026)*, ACL Anthology, págs. 161–171.
 
 ---
 
-## 1. Links Oficiais (Artigo, Dataset, Modelos e Código Base)
+## Entregáveis Principais
 
-A maior parte dos artefatos deste artigo está publicada no **Hugging Face** dos autores (`laisnuto` e `kamel-usp`), e o código base do laboratório está no **GitHub**:
+* **Artigo Completo (PDF):** [`artigo/Replicacao_e_Melhorias_AES_ENEM_Oficial.pdf`](artigo/Replicacao_e_Melhorias_AES_ENEM_Oficial.pdf)
+* **Apresentação (Slides):** [`slides/apresentacao_aes_enem.pptx`](slides/apresentacao_aes_enem.pptx)
+* **Vídeo da Apresentação:** [Assistir no Google Drive](https://drive.google.com/file/d/1VDvr0h35qrEaG7_ZQQ-4D6Jq0im8M_48/view?usp=sharing)
+* **Notebook Passo a Passo:** [`notebooks/Reproducao_Passo_a_Passo_ENEM_AES.ipynb`](notebooks/Reproducao_Passo_a_Passo_ENEM_AES.ipynb)
 
-| Recurso | Plataforma | Link Oficial |
-| :--- | :---: | :--- |
-| **Artigo Original (PROPOR 2026)** | ACL Anthology | [aclanthology.org/2026.propor-1.16](https://aclanthology.org/2026.propor-1.16/) |
-| **Dataset Oficial (157 redações ENEM)** | Hugging Face | [laisnuto/self-collected-ENEM-dataset-with-prompts-and-text-support](https://huggingface.co/datasets/laisnuto/self-collected-ENEM-dataset-with-prompts-and-text-support) |
-| **Modelos Fine-tuned Oficiais (`Pretrained FT` e `Exclusive FT`)** | Hugging Face | [huggingface.co/laisnuto](https://huggingface.co/laisnuto) (30 checkpoints: 3 arquiteturas × 5 competências × 2 cenários) |
-| **Modelos Pré-treinados em Simulados (`Zero-shot`, JBCS 2025)** | Hugging Face | [huggingface.co/kamel-usp](https://huggingface.co/kamel-usp) (15 checkpoints: 3 arquiteturas × 5 competências) |
-| **Dataset de Simulados (PROPOR 2024)** | Hugging Face | [kamel-usp/aes_enem_dataset](https://huggingface.co/datasets/kamel-usp/aes_enem_dataset) |
-| **Repositório Base de Código (IME-USP)** | GitHub | [github.com/kamel-usp/aes_enem](https://github.com/kamel-usp/aes_enem) |
-| **Ferramenta de Complexidade Textual (NILC-Metrix)** | GitHub | [github.com/nilc-nlp/nilc-metrix](https://github.com/nilc-nlp/nilc-metrix) |
+---
 
-### Mapeamento Exato dos 45 Checkpoints dos Encoders (3 Arquiteturas × 3 Cenários × 5 Competências)
+## 1. O Que Foi Feito neste Projeto
 
-| Arquitetura Base (~110M params) | Cenário 1: Zero-shot (só simulados) | Cenário 2: Pretrained FT (simulado + oficial) | Cenário 3: Exclusive FT (só oficial) |
+1. **Replicação Integral (Etapas 1 a 5):**
+   - Download e divisão temporal anti-leakage do dataset oficial (`157` redações oficiais do ENEM 2016–2024: `114` treino / `43` teste).
+   - Reprodução da **Tabela 1** (características linguísticas) e regressão linear com z-score (**RQ1**).
+   - Avaliação dos **45 checkpoints oficiais** (`BERTuguês`, `BERTimbau` e `mBERT` × *Zero-shot*, *Pretrained FT* e *Exclusive FT* × `C1–C5`), com suporte a GPU NVIDIA (CUDA), **GPU AMD no Windows (ONNX Runtime DirectML)** e CPU.
+   - Reprodução **100% exata até a 3ª casa decimal** das **Tabelas 2, 3, 4, 5 (30/30 células Bootstrap) e 6 (Apêndice A)**, além das matrizes de confusão — identificando ainda três detalhes não documentados no artigo (rótulos explícitos no QWK, tokenizador base faltante no BERTimbau zero-shot e um erro de sinal na Tabela 4).
+2. **Duas Melhorias Simples e Eficazes (Etapas 6 e 7):**
+   - **Melhoria 1 — Valor Esperado na Escala de 20 Pontos (`EV-20`):** em vez de `argmax × 40` (que impede o modelo de prever notas intermediárias como `100`, `140` e `180`), usa a média ponderada das probabilidades `softmax` arredondada de 20 em 20 pontos, sem nenhum retreinamento. Eleva o `BERTimbau Pretrained FT` de **0,449 → 0,485 QWK** (`+0,036`), com destaque em `C1` (`0,393 → 0,561`).
+   - **Melhoria 2 — Modelo Clássico (`TF-IDF + Métricas Linguísticas + Aderência ao Tema + Regressão Ridge`) na Escala de 20 Pontos + Média Simples 50/50 com o `BERTuguês`:** treinado direto na escala de 20 pontos com 4-Fold CV por ano em segundos na CPU. Sozinho atinge **QWK = 0,447** (muito acima do `Exclusive FT`, `0,174`, *p* < 0,001); combinado por média simples 50/50 com o `BERTuguês Pretrained FT`, atinge **QWK = 0,501**, **Weighted F1 = 0,446**, **MAE = 17,21 pontos**, **MAE na nota final = 53,49 pontos** e **Spearman = 0,755**.
+
+---
+
+## 2. Links Oficiais e Mapeamento dos 45 Checkpoints
+
+* **Artigo Original (PROPOR 2026):** [aclanthology.org/2026.propor-1.16](https://aclanthology.org/2026.propor-1.16/)
+* **Dataset Oficial (157 redações):** [laisnuto/self-collected-ENEM-dataset-with-prompts-and-text-support](https://huggingface.co/datasets/laisnuto/self-collected-ENEM-dataset-with-prompts-and-text-support)
+* **Código base do laboratório (IME-USP):** [github.com/kamel-usp/aes_enem](https://github.com/kamel-usp/aes_enem)
+
+| Arquitetura Base (~110M) | Zero-shot (`kamel-usp`) | Pretrained FT (`laisnuto`) | Exclusive FT (`laisnuto`) |
 | :--- | :--- | :--- | :--- |
 | **BERTuguês** (`ricardoz/BERTugues-base-portuguese-cased`) | `kamel-usp/jbcs2025_BERTugues-base-portuguese-cased-encoder_classification-{C1..C5}-essay_only` | `laisnuto/finetuning-with-official-enem-essays-jbsc-bertugues-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-bertugues-{C1..C5}` |
-| **BERTimbau** (`neuralmind/bert-base-portuguese-cased`) | `kamel-usp/jbcs2025_bertimbau_base-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-jbsc-bertimbau-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-bertimbau-{C1..C5}` |
-| **mBERT** (`google-bert/bert-base-multilingual-cased`) | `kamel-usp/jbcs2025_mbert_base-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-jbsc-mbert-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-mbert-{C1..C5}` |
+| **BERTimbau** (`neuralmind/bert-base-portuguese-cased`) | `kamel-usp/jbcs2025_bertimbau_base-{C1..C5}` *(carregar tokenizador base)* | `laisnuto/finetuning-with-official-enem-essays-jbsc-bertimbau-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-bertimbau-{C1..C5}` |
+| **mBERT** (`google-bert/bert-base-multilingual-cased`) | `kamel-usp/jbcs2025_bert-base-multilingual-cased-encoder_classification-{C1..C5}-essay_only` | `laisnuto/finetuning-with-official-enem-essays-jbsc-mbert-{C1..C5}` | `laisnuto/finetuning-with-official-enem-essays-mbert-{C1..C5}` |
 
 ---
 
-## 2. Status do Projeto: O Que Foi Feito vs. O Que Falta / É Opcional
+## 3. Resumo dos Resultados (Conjunto de Teste Oficial, `n = 43`)
 
-### ✅ Já Concluído e Validado Localmente
-1. **Etapa 1 — Dataset e Divisão Anti-Leakage (`src/etapa1_dados.py`):**
-   - Download real do dataset oficial (`157` redações, 8 edições do ENEM: 2016–2024).
-   - Split temporal exato por ano: **`train.csv` (114 redações: 2019, 2020, 2021, 2024)** e **`test.csv` (43 redações: 2016, 2018, 2022, 2023)**, evitando *prompt leakage*.
-   - Conversão de notas na escala de 20 pontos para classes `0..5` via arredondamento de piso (*floor*) múltiplo de 40 (usado apenas no treino).
-   - Geração das **Figuras 1 e 2** (`results/fig1_distribuicao_notas.png` e `results/fig2_notas_por_competencia.png`), evidenciando média de **839,49** e mediana de **900,00**.
-2. **Etapa 2 — Análise de Complexidade Textual / RQ1 (`src/etapa2_analise_textual.py`):**
-   - Reprodução da **Tabela 1** (`results/tabela1_estatisticas_linguisticas.csv`) com médias praticamente idênticas às do artigo (ex: 11,89 sentenças/redação vs 11,9; TTR 0,583 vs 0,581; 2,53 vírgulas/sentença vs 2,53).
-   - Regressão Linear Múltipla com padronização **z-score** para cada competência C1–C5 (`results/rq1_regressao_linear_zscore.csv`).
-3. **Etapa 3 — Métricas, Escalas e Bootstrap (`src/etapa3_metricas.py`):**
-   - Implementação fiel de **QWK** (com escala explícita `labels=range(0, 201, 20)` para `no_changes` e `[0, 40, 80, 120, 160, 200]` para 40 pts), **Weighted F1**, os **4 protocolos de arredondamento do Apêndice A** (`no_changes`, `duplicate`, `floor`, `ceiling`) e **Bootstrap Resampling** (1.000 reamostragens, IC 95%).
-4. **Etapa 4 — Avaliação dos Checkpoints Oficiais para BERTuguês (`src/etapa4_avaliacao_modelos.py`):**
-   - Inferência real nos 15 checkpoints do **BERTuguês** (`kamel-usp` e `laisnuto`) sobre as 43 redações oficiais de teste.
-   - **Reprodução 100% exata até a 3ª casa decimal** das Tabelas 2, 3, 4, 5 e 6 do artigo (salvas em `results/`).
-5. **Etapa 5 — Código de Fine-Tuning Implementado (`src/etapa5_treino_finetuning.py`):**
-   - Implementação completa do protocolo de treinamento (4-Fold CV estratificado por ano + Grid Search `lr=1e-5`, `batch_size ∈ {16, 32}`, `epochs ∈ {8, 12, 16}`), pronto para execução em GPU/Colab.
-6. **Notebook Didático e Relatório (`notebooks/Reproducao_Passo_a_Passo_ENEM_AES.ipynb` e `results/relatorio_reproducao.md`).**
-
-### ⏳ O Que Falta / Próximos Passos Opcionais
-1. **Completar a Etapa 4 para `BERTimbau` e `mBERT` (30 checkpoints restantes):**
-   - Já está 100% programado — basta rodar `python src/etapa4_avaliacao_modelos.py --models bertugues bertimbau mbert` (leva ~10–15 min em CPU ou ~2 min em GPU no Colab; exige ~12 GB de espaço temporário no cache do Hugging Face).
-2. **Rodar a Etapa 5 (Re-treinamento do zero em GPU / Google Colab):**
-   - O script `src/etapa5_treino_finetuning.py` já está pronto. Por ser CPU-only na máquina local, recomenda-se rodar em GPU T4 gratuita no **Google Colab** (~3 min por competência) para comparar os resultados re-treinados por vocês com os checkpoints originais (lembrando que pequenas variações estocásticas por *random seed* são normais no re-treinamento).
-3. **Avaliação complementar com GPT-4o (Opcional):**
-   - Exige chave paga da API da OpenAI (`OPENAI_API_KEY`) usando o prompt *"Student"* em zero-shot (Barbosa et al., 2025).
-4. **Extração completa das 72 métricas via NILC-Metrix oficial (Opcional):**
-   - A Etapa 2 atual reproduz fielmente todas as 9 métricas da Tabela 1 e features de regressão sem dependências pesadas (como `spaCy` + modelos linguísticos grandes). Caso deseje rodar o pacote `nilc-metrix` completo, basta seguir o repositório `github.com/nilc-nlp/nilc-metrix`.
+| Método | QWK Médio | Weighted F1 | MAE Comp. | Acc ±20 | MAE Nota Final | Spearman Final |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Artigo — BERTuguês Exclusive FT | 0,174 | 0,302 | 22,70 | 67,9% | 77,21 | 0,791 |
+| Artigo — BERTuguês Zero-shot | 0,387 | 0,344 | 25,67 | 62,8% | 92,09 | 0,652 |
+| **Melhoria 2a — TF-IDF + Linguísticas + Ridge (20 pts)** | **0,447** | 0,358 | 18,88 | **81,9%** | 58,14 | 0,729 |
+| Artigo — BERTimbau Pretrained FT | 0,449 | 0,378 | 20,28 | 73,0% | 72,56 | 0,715 |
+| Artigo — BERTuguês Pretrained FT (Melhor Original) | 0,475 | 0,388 | 18,98 | 75,3% | 63,26 | 0,714 |
+| **Melhoria 1 — BERTimbau Pretrained FT (EV-20)** | **0,485** | 0,281 | 21,40 | 79,1% | 71,63 | **0,757** |
+| **Melhoria 2b — Média 50/50 (BERTuguês + TF-IDF Ridge)** | **0,501** | **0,446** | **17,21** | 78,6% | **53,49** | 0,755 |
 
 ---
 
-## 3. Estrutura Organizada do Projeto
+## 4. Estrutura do Repositório
 
 ```text
 reproducao-aes-enem-oficial/
 ├── README.md                                        # Documentação completa do projeto
 ├── requirements.txt                                 # Dependências Python
-├── .gitignore                                       # Ignora .venv, __pycache__ e pesos pesados
+├── .gitignore                                       # Arquivos ignorados pelo Git
+├── artigo/
+│   └── Replicacao_e_Melhorias_AES_ENEM_Oficial.pdf  # Artigo completo do trabalho (PDF)
+├── slides/
+│   └── apresentacao_aes_enem.pptx                   # Slides oficiais da apresentação
 ├── data/
-│   ├── raw/
-│   │   └── official_enem_essays.csv                 # Dataset oficial (157 redações, Hugging Face)
-│   └── processed/
-│       ├── train.csv                                # 114 redações (2019, 2020, 2021, 2024)
-│       └── test.csv                                 # 43 redações (2016, 2018, 2022, 2023)
+│   ├── raw/official_enem_essays.csv                 # 157 redações oficiais (Hugging Face)
+│   └── processed/                                   # train.csv (114) e test.csv (43) por ano
 ├── src/
-│   ├── config.py                                    # Constantes, split por ano e IDs dos 45 modelos HF
-│   ├── etapa1_dados.py                              # Download, limpeza, floor rounding e Figuras 1 e 2
-│   ├── etapa2_analise_textual.py                    # Tabela 1 + Regressão Linear com z-score (RQ1)
+│   ├── config.py                                    # Constantes, split temporal e IDs dos 45 modelos
+│   ├── etapa1_dados.py                              # Download, limpeza, floor rounding e distribuição
+│   ├── etapa2_analise_textual.py                    # Tabela 1 e Regressão Linear com z-score (RQ1)
 │   ├── etapa3_metricas.py                           # QWK, Weighted F1, Apêndice A e Bootstrap (IC 95%)
-│   ├── etapa4_avaliacao_modelos.py                  # Inferência nos checkpoints HF -> Tabelas 2 a 6
-│   ├── etapa5_treino_finetuning.py                  # Fine-tuning completo (4-Fold CV + Grid Search)
-│   └── gerar_notebook.py                            # Script gerador do notebook didático
+│   ├── etapa4_avaliacao_modelos.py                  # Avaliação dos 45 checkpoints (Tabelas 2 a 6)
+│   ├── etapa5_treino_finetuning.py                  # Protocolo completo de fine-tuning (4-Fold CV + Grid Search)
+│   ├── etapa6_extensoes_melhorias.py                # Propostas EV-20, TF-IDF + Ridge e Média 50/50 + Bootstrap
+│   ├── etapa7_figuras_analise_erros.py              # Figuras comparativas e análise de erros por escala e ano
+│   └── gerar_notebook.py                            # Gerador do notebook passo a passo
 ├── notebooks/
-│   └── Reproducao_Passo_a_Passo_ENEM_AES.ipynb      # Notebook interativo (local ou Google Colab)
-└── results/
-    ├── fig1_distribuicao_notas.png                  # Reprodução da Figura 1 do artigo
-    ├── fig2_notas_por_competencia.png               # Reprodução da Figura 2 do artigo
-    ├── predicoes_teste.json                         # Cache das 43 predições reais por competência
-    ├── relatorio_reproducao.md                      # Relatório consolidado com tabelas comparativas
-    ├── rq1_regressao_linear_zscore.csv              # Top 5 preditores por competência
-    ├── tabela1_estatisticas_linguisticas.csv        # Reprodução da Tabela 1
-    ├── tabela2_qwk.csv                              # Reprodução da Tabela 2 (QWK)
-    ├── tabela3_weighted_f1.csv                      # Reprodução da Tabela 3 (Weighted F1)
-    ├── tabela4_variacoes_qwk.csv                    # Reprodução da Tabela 4 (ΔQWK)
-    ├── tabela5_bootstrap_significancia.csv          # Reprodução da Tabela 5 (Bootstrap IC 95%)
-    └── tabela6_arredondamento_qwk.csv               # Reprodução da Tabela 6 (Apêndice A)
+│   └── Reproducao_Passo_a_Passo_ENEM_AES.ipynb      # Notebook interativo completo
+└── results/                                         # Tabelas CSV, logits, predições, relatório e figuras PNG
 ```
 
 ---
 
-## 4. Resumo dos Resultados Reproduzidos (BERTuguês — 100% Exato)
-
-| Cenário | C1 | C2 | C3 | C4 | C5 | Média Reproduzida | Média Artigo |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Zero-shot** (`kamel-usp`) | 0.382 | 0.375 | 0.290 | 0.619 | 0.271 | **0.387** | **0.387** |
-| **Pretrained FT** (`laisnuto`, `jbsc`) | 0.467 | 0.449 | 0.286 | 0.685 | 0.489 | **0.475** | **0.475** |
-| **Exclusive FT** (`laisnuto`) | 0.073 | 0.313 | 0.150 | 0.315 | 0.020 | **0.174** | **0.174** |
-| **Δ (Pretrained vs Exclusive)** | +0.394 | +0.136 | +0.136 | +0.370 | **+0.470*** | **+0.301** | **+0.301** |
-
-*\*Estatisticamente significante via Bootstrap (IC 95%), reproduzindo exatamente a Tabela 5 do artigo.*
-
-> **Nota Metodológica Importante:** A Etapa 4 reproduz **100% exatamente** os valores da Tabela 2 porque executa **inferência determinística** (`model.eval()` + `torch.no_grad()` + `argmax`) sobre os **pesos oficiais** publicados pelos autores nas mesmas 43 redações de teste, usando `labels=range(0, 201, 20)` no `cohen_kappa_score`. Já a Etapa 5 (re-treinamento do zero) produzirá valores muito próximos (mantendo a mesma conclusão científica), porém sujeitos a pequenas variações estocásticas de inicialização e hardware.
-
----
-
-## 5. Como Executar o Projeto
-
-### Opção A — Localmente no Windows (PowerShell)
+## 5. Como Executar
 
 ```powershell
-# 1. Entrar na pasta do projeto
-cd "reproducao-aes-enem-oficial"
-
-# 2. Criar e ativar o ambiente virtual (se ainda não existir)
+# 1. Criar e ativar o ambiente virtual
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Instalar dependências (CPU-only para PyTorch, leve e rápido)
+# 2. Instalar dependências
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-# Opcional se quiser PyTorch apenas CPU:
-# pip install torch --index-url https://download.pytorch.org/whl/cpu
 
-# 4. Executar as etapas em ordem:
+# 3. Executar a replicação (Etapas 1 a 4)
 python src/etapa1_dados.py
 python src/etapa2_analise_textual.py
-python src/etapa4_avaliacao_modelos.py --models bertugues
-# Para avaliar os 3 modelos completos:
-# python src/etapa4_avaliacao_modelos.py --models bertugues bertimbau mbert
+python src/etapa4_avaliacao_modelos.py --models bertugues bertimbau mbert --batch_size 16 --save-logits --clean-cache
 
-# 5. (Opcional - recomendado em GPU) Reproduzir o fine-tuning do zero:
-python src/etapa5_treino_finetuning.py --model bertugues --competencia C5 --modo pretrained_ft
+# 4. Executar as extensões e figuras (Etapas 6 e 7)
+python src/etapa6_extensoes_melhorias.py
+python src/etapa7_figuras_analise_erros.py
 ```
 
-### Opção B — No Google Colab (Recomendado para GPU Gratuita T4)
-1. Suba este repositório para o seu GitHub.
-2. Abra o arquivo `notebooks/Reproducao_Passo_a_Passo_ENEM_AES.ipynb` no [Google Colab](https://colab.research.google.com) (em **Ambiente de execução > Alterar tipo de ambiente de execução > GPU T4**).
-3. Execute as células em ordem — a primeira célula clona o repositório e instala as dependências automaticamente.
-
----
-
-## 6. Organização de Branches Git (`main` e `develop`)
-
-Este repositório segue o fluxo de branches:
-* **`main`**: versão estável e validada pronta para entrega/apresentação ao professor.
-* **`develop`**: branch de desenvolvimento contínuo para adicionar os modelos restantes (`bertimbau`, `mbert`), testes de fine-tuning na Etapa 5 e novas análises críticas.
+**Ambiente validado:** Windows 10 (64 bits), Intel Xeon E5-2640 v3 (8C/16T), GPU AMD Radeon RX 7600 (ONNX Runtime DirectML 1.24.4), Python 3.14.7, PyTorch 2.15.0+cpu, Transformers 5.26.0, Scikit-learn 1.9.1, SciPy 1.18.1, NumPy 2.5.5, Pandas 3.1.2, Matplotlib 3.11.2. Semente fixa: `42`.

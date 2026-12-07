@@ -79,7 +79,7 @@ HF_MODELS = {
     "mbert": {
         "base": "google-bert/bert-base-multilingual-cased",
         "zero_shot": {
-            c: f"kamel-usp/jbcs2025_mbert_base-{c}"
+            c: f"kamel-usp/jbcs2025_bert-base-multilingual-cased-encoder_classification-{c}-essay_only"
             for c in COMPETENCIES
         },
         "pretrained_ft": {

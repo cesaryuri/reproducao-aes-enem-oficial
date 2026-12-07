@@ -2,3 +2,9 @@ Modelo,Cenario,C1,C2,C3,C4,C5,Media_Weighted_F1
 bertugues,zero_shot,0.295,0.565,0.221,0.369,0.272,0.344
 bertugues,pretrained_ft,0.372,0.625,0.195,0.376,0.373,0.388
 bertugues,exclusive_ft,0.288,0.595,0.161,0.279,0.187,0.302
+bertimbau,zero_shot,0.302,0.517,0.193,0.396,0.082,0.298
+bertimbau,pretrained_ft,0.359,0.591,0.183,0.391,0.368,0.378
+bertimbau,exclusive_ft,0.271,0.502,0.088,0.308,0.382,0.31
+mbert,zero_shot,0.373,0.571,0.143,0.334,0.002,0.285
+mbert,pretrained_ft,0.375,0.63,0.209,0.354,0.18,0.35
+mbert,exclusive_ft,0.271,0.608,0.088,0.26,0.386,0.323

@@ -1,4 +1,4 @@
-# Dependências para reprodução do artigo:
+# Dependências para reprodução e extensões do artigo:
 # "Evaluating Automated Scoring Models on Official ENEM Essays" (PROPOR 2026)
 
 pandas>=2.0.0
@@ -6,9 +6,12 @@ numpy>=1.24.0
 scikit-learn>=1.3.0
 scipy>=1.11.0
 matplotlib>=3.7.0
+seaborn>=0.13.0
 torch>=2.1.0
 transformers>=4.40.0
 huggingface_hub>=0.23.0
-datasets>=2.18.0
 nbformat>=5.9.0
 tqdm>=4.66.0
+# Opcional para aceleração em GPU AMD no Windows (ex: Radeon RX 7600):
+onnx>=1.16.0
+onnxruntime-directml>=1.19.0

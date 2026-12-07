@@ -108,8 +108,8 @@ def criar_notebook():
 
     cells.append(nbf.v4.new_code_cell(
         "from etapa4_avaliacao_modelos import avaliar_modelos\n\n"
-        "# Para rodar todos os 3 modelos, use: ['bertugues', 'bertimbau', 'mbert']\n"
-        "avaliar_modelos(['bertugues'], batch_size=8)"
+        "# Avalia todos os 3 modelos do artigo (45 checkpoints oficiais, usa cache se já rodado)\n"
+        "avaliar_modelos(['bertugues', 'bertimbau', 'mbert'], batch_size=16, save_logits=True)"
     ))
 
     cells.append(nbf.v4.new_markdown_cell(
@@ -125,6 +125,29 @@ def criar_notebook():
         "from etapa5_treino_finetuning import executar_pipeline_finetuning\n\n"
         "# Descomente para executar (recomendado em GPU / Google Colab):\n"
         "# executar_pipeline_finetuning('bertugues', 'C5', modo='pretrained_ft', quick_demo=False)"
+    ))
+
+    cells.append(nbf.v4.new_markdown_cell(
+        "## Etapa 6: Duas Melhorias Simples e Eficazes (Sem Data Leakage)\n\n"
+        "Implementa e avalia duas melhorias diretas e fáceis de explicar:\n"
+        "1. **Melhoria 1 — Valor Esperado na Escala de 20 Pontos (`EV-20`):** usa a média ponderada das probabilidades `softmax` arredondada de 20 em 20 pontos (sem retreinamento).\n"
+        "2. **Melhoria 2 — Modelo Clássico (`TF-IDF + Métricas Linguísticas + Regressão Ridge` na escala de 20 pontos)** com 4-Fold CV por ano e **Combinação Simples 50/50** com o `BERTuguês Pretrained FT`.\n"
+        "3. **Análise de Erros e Bootstrap Pareado:** compara múltiplos de 40 vs. notas intermediárias, desempenho por edição do ENEM e significância estatística."
+    ))
+
+    cells.append(nbf.v4.new_code_cell(
+        "from etapa6_extensoes_melhorias import executar_melhorias\n"
+        "executar_melhorias()"
+    ))
+
+    cells.append(nbf.v4.new_markdown_cell(
+        "## Etapa 7: Geração das Figuras Científicas em Alta Resolução (300 DPI)\n\n"
+        "Gera as 5 figuras publicadas no artigo SBC em `results/fig_artigo_*.png`."
+    ))
+
+    cells.append(nbf.v4.new_code_cell(
+        "from etapa7_figuras_analise_erros import gerar_todas_figuras\n"
+        "gerar_todas_figuras()"
     ))
 
     nb["cells"] = cells

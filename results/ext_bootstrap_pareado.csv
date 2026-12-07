@@ -1,0 +1,6 @@
+Base,Novo,delta_obs,ci_diff_low,ci_diff_high,p_value,sig_pareado_95
+Orig_bertugues_exclusive_ft,M2a_TFIDF_Ling_Ridge20,0.273,0.1235,0.4299,0.0,True
+Orig_bertugues_zero_shot,M2b_Media50_BERTugues_plus_TFIDFRidge,0.1133,0.0286,0.2102,0.01,True
+Orig_bertimbau_pretrained_ft,M1_EV20_bertimbau_pretrained_ft,0.0364,-0.0272,0.0944,0.266,False
+Orig_bertugues_pretrained_ft,M2b_Media50_BERTugues_plus_TFIDFRidge,0.0254,-0.0106,0.0718,0.186,False
+Orig_bertugues_pretrained_ft,M1_EV20_bertugues_pretrained_ft,-0.0036,-0.0674,0.0633,0.886,False

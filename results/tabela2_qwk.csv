@@ -2,3 +2,9 @@ Modelo,Cenario,C1,C2,C3,C4,C5,Media_Reproduzida,Media_Artigo
 bertugues,zero_shot,0.382,0.375,0.29,0.619,0.271,0.387,0.387
 bertugues,pretrained_ft,0.467,0.449,0.286,0.685,0.489,0.475,0.475
 bertugues,exclusive_ft,0.073,0.313,0.15,0.315,0.02,0.174,0.174
+bertimbau,zero_shot,0.378,0.253,0.387,0.628,0.069,0.343,0.343
+bertimbau,pretrained_ft,0.393,0.355,0.453,0.658,0.385,0.449,0.449
+bertimbau,exclusive_ft,0.0,-0.023,0.0,0.452,0.346,0.155,0.155
+mbert,zero_shot,0.501,0.349,0.447,0.626,0.03,0.391,0.391
+mbert,pretrained_ft,0.456,0.464,0.519,0.727,0.0,0.433,0.433
+mbert,exclusive_ft,0.0,0.348,0.0,0.272,0.359,0.196,0.196

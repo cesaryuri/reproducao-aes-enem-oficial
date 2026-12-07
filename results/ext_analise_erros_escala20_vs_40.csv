@@ -1,0 +1,8 @@
+Metodo,N_Mult40,MAE_Mult40,Exact_Mult40,Acc20_Mult40,N_Intermediarias,MAE_Intermediarias,Exact_Intermediarias,Acc20_Intermediarias,MAE_Geral
+Orig_bertugues_pretrained_ft,151,17.48,0.675,0.675,64,22.5,0.0,0.938,18.98
+Orig_bertimbau_pretrained_ft,151,18.54,0.656,0.656,64,24.38,0.0,0.906,20.28
+Orig_mbert_pretrained_ft,151,19.87,0.642,0.642,64,24.38,0.0,0.891,21.21
+M1_EV20_bertugues_pretrained_ft,151,21.59,0.291,0.775,64,16.88,0.328,0.859,20.19
+M1_EV20_bertimbau_pretrained_ft,151,22.52,0.285,0.768,64,18.75,0.297,0.844,21.4
+M2a_TFIDF_Ling_Ridge20,151,20.26,0.344,0.795,64,15.62,0.344,0.875,18.88
+M2b_Media50_BERTugues_plus_TFIDFRidge,151,16.69,0.623,0.715,64,18.44,0.156,0.953,17.21

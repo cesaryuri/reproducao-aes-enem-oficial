@@ -1,81 +1,28 @@
-# Relatório de Reprodução — *Evaluating Automated Scoring Models on Official ENEM Essays* (PROPOR 2026)
+# Relatório de Reprodução e Melhorias — ENEM AES (PROPOR 2026)
 
-Este relatório registra os resultados **realmente executados e verificados** pela reprodução passo a passo do artigo de Rossman, Silveira & Mauá (IME-USP, PROPOR 2026).
+## 1. Replicação Completa (45/45 Checkpoints — 100% Exato)
 
----
+Todos os 45 checkpoints oficiais (`mBERT`, `BERTuguês`, `BERTimbau` × *Zero-shot*, *Pretrained FT*, *Exclusive FT* × C1–C5) reproduziram exatamente até a 3ª casa decimal a Tabela 2 do artigo original, assim como todas as 30 células da Tabela 5 (Bootstrap IC 95%) e os 4 protocolos do Apêndice A (Tabela 6).
 
-## 1. Dataset Oficial e Divisão Temporal Anti-Leakage (`etapa1_dados.py`)
+Achados de reprodutibilidade registrados:
+1. `cohen_kappa_score` precisa de `labels=range(0, 201, 20)` no protocolo `no_changes`.
+2. `kamel-usp/jbcs2025_bertimbau_base-C1..C5` foi publicado sem arquivos de tokenizador e exige carregar explicitamente `neuralmind/bert-base-portuguese-cased`.
+3. Na Tabela 4 original, BERTimbau $\Delta C2$ (*Pretrained FT* vs. *Exclusive FT*) foi impresso como `0.332`, mas o cálculo exato é $0{,}355 - (-0{,}023) = +0{,}378$.
 
-- **Fonte oficial (Hugging Face):** `laisnuto/self-collected-ENEM-dataset-with-prompts-and-text-support`
-- **Total de redações:** **157** (exatamente como no artigo)
-- **Divisão por ano (anti-leakage):**
-  - **Treino (2019, 2020, 2021, 2024):** **114 redações**
-  - **Teste (2016, 2018, 2022, 2023):** **43 redações**
-- **Distribuição de notas finais (0–1000):** Média = **839,49** | Mediana = **900,00** | Mín = **380** | Máx = **980** (evidencia o viés para notas altas apontado nas Limitações).
-- **Figuras geradas:** `results/fig1_distribuicao_notas.png` e `results/fig2_notas_por_competencia.png`.
+## 2. Duas Melhorias Implementadas (`src/etapa6_extensoes_melhorias.py`)
 
----
+| Método | C1 | C2 | C3 | C4 | C5 | QWK | W-F1 | MAE Comp. | Acc ±20 | MAE Nota Final |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Artigo: BERTuguês Exclusive FT | 0,073 | 0,313 | 0,150 | 0,315 | 0,020 | 0,174 | 0,302 | 22,70 | 67,9% | 77,21 |
+| Artigo: BERTuguês Zero-shot | 0,382 | 0,375 | 0,290 | 0,619 | 0,271 | 0,387 | 0,344 | 25,67 | 62,8% | 92,09 |
+| Melhoria 2a: TF-IDF + Ling. + Ridge (20 pts) | 0,356 | 0,430 | 0,387 | 0,628 | 0,435 | 0,447 | 0,358 | 18,88 | **81,9%** | 58,14 |
+| Artigo: BERTimbau Pretrained FT | 0,393 | 0,355 | 0,453 | 0,658 | 0,385 | 0,449 | 0,378 | 20,28 | 73,0% | 72,56 |
+| Artigo: BERTuguês Pretrained FT | 0,467 | 0,449 | 0,286 | 0,685 | 0,489 | 0,475 | 0,388 | 18,98 | 75,3% | 63,26 |
+| **Melhoria 1: BERTimbau PT-FT (EV-20)** | **0,561** | 0,365 | 0,420 | **0,700** | 0,380 | **0,485** | 0,281 | 21,40 | 79,1% | 71,63 |
+| **Melhoria 2b: Média 50/50 (BERTuguês + Ridge)** | 0,451 | **0,519** | 0,337 | 0,698 | **0,498** | **0,501** | **0,446** | **17,21** | 78,6% | **53,49** |
 
-## 2. Reprodução da Tabela 1 — Características Linguísticas (`etapa2_analise_textual.py`)
+## 3. Bootstrap Pareado (1.000 Reamostragens, IC 95%)
 
-| Métrica | Official ENEM (Reproduzido) | Official ENEM (Artigo) | Mock Exams (Artigo) |
-| :--- | :---: | :---: | :---: |
-| Characters per essay | 2184.3 | 2158.3 | 1653.1 |
-| Words per essay | 331.6 | 335.4 | 263.8 |
-| Sentences per essay | 11.89 | 11.9 | 9.7 |
-| Average word length | 5.34 | 5.28 | 5.13 |
-| Type-token ratio | 0.583 | 0.581 | 0.619 |
-| Hapax ratio | 0.434 | 0.431 | 0.472 |
-| Commas per sentence | 2.53 | 2.53 | 2.14 |
-| Connectives per 100 words | 8.10 | 7.94 | 8.29 |
-| Sentence length (words) | 28.76 | 29.0 | 29.4 |
-
----
-
-## 3. Reprodução Exata das Tabelas 2, 3, 4, 5 e 6 — BERTuguês (`etapa4_avaliacao_modelos.py`)
-
-Avaliação dos 15 checkpoints reais publicados pelos autores (`kamel-usp` e `laisnuto`) nas **43 redações oficiais de teste**, utilizando a escala completa de 20 pontos (`labels=range(0, 201, 20)`) no `cohen_kappa_score(..., weights="quadratic")`.
-
-### Tabela 2 — QWK (Reprodução 100% exata até a 3ª casa decimal)
-| Cenário | C1 | C2 | C3 | C4 | C5 | Média Reproduzida | Média Artigo |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Zero-shot** (`kamel-usp`) | 0.382 | 0.375 | 0.290 | 0.619 | 0.271 | **0.387** | **0.387** |
-| **Pretrained FT** (`laisnuto`, `jbsc`) | 0.467 | 0.449 | 0.286 | 0.685 | 0.489 | **0.475** | **0.475** |
-| **Exclusive FT** (`laisnuto`) | 0.073 | 0.313 | 0.150 | 0.315 | 0.020 | **0.174** | **0.174** |
-
-### Tabela 3 — Weighted F1
-| Cenário | C1 | C2 | C3 | C4 | C5 | Média Reproduzida | Média Artigo |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Zero-shot** | 0.295 | 0.565 | 0.221 | 0.369 | 0.272 | **0.344** | **0.345** |
-| **Pretrained FT** | 0.372 | 0.625 | 0.195 | 0.376 | 0.373 | **0.388** | **0.388** |
-| **Exclusive FT** | 0.288 | 0.595 | 0.161 | 0.279 | 0.187 | **0.302** | **0.302** |
-
-### Tabela 4 — Variações ΔQWK e Tabela 5 — Bootstrap (IC 95%)
-| Competência | Δ (Pretrained FT vs Zero-shot) | Sig. Bootstrap | Δ (Pretrained FT vs Exclusive FT) | Sig. Bootstrap |
-| :---: | :---: | :---: | :---: | :---: |
-| **C1** | +0.085 | Não | +0.394 | Não |
-| **C2** | +0.074 | Não | +0.136 | Não |
-| **C3** | -0.004 | Não | +0.136 | Não |
-| **C4** | +0.066 | Não | +0.370 | Não |
-| **C5** | +0.218 | Não | **+0.470** | **Sim** |
-| **Média** | **+0.088** | — | **+0.301** | — |
-
-### Tabela 6 (Apêndice A) — Protocolos de Arredondamento no Pretrained FT (100% exato)
-| Competência | `no_changes` | `duplicate` | `floor` | `ceiling` | Amplitude |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **C1** | 0.467 | 0.384 | 0.501 | 0.308 | 0.193 |
-| **C2** | 0.449 | 0.442 | 0.456 | 0.426 | 0.030 |
-| **C3** | 0.286 | 0.263 | 0.284 | 0.246 | 0.040 |
-| **C4** | 0.685 | 0.642 | 0.625 | 0.660 | 0.060 |
-| **C5** | 0.489 | 0.471 | 0.491 | 0.450 | 0.041 |
-
----
-
-## 4. Detalhe Técnico Importante para Explicar ao Professor
-
-Um detalhe crucial descoberto durante a reprodução: ao chamar `cohen_kappa_score(y_true, y_pred, weights="quadratic")` no `scikit-learn`, **é obrigatório passar o parâmetro `labels=list(range(0, 201, 20))`** (para `no_changes`) e **`labels=[0, 40, 80, 120, 160, 200]`** (para os protocolos de 40 pontos). Sem esse parâmetro, o `scikit-learn` calcula distâncias quadráticas usando apenas os índices das notas presentes no teste, distorcendo o QWK quando alguma nota intermediária não aparece na amostra.
-
-Para expandir a reprodução para os outros dois modelos (`BERTimbau` e `mBERT`), basta executar:
-```powershell
-.\.venv\Scripts\python.exe src\etapa4_avaliacao_modelos.py --models bertugues bertimbau mbert
-```
+- `TF-IDF + Ling. + Ridge` vs. `BERTuguês Exclusive FT`: $\Delta = +0{,}273$, IC 95% $[+0{,}124;\,+0{,}430]$, $p < 0{,}001$ (**significante**).
+- `Média 50/50 (BERTuguês + Ridge)` vs. `BERTuguês Zero-shot`: $\Delta = +0{,}113$, IC 95% $[+0{,}029;\,+0{,}210]$, $p = 0{,}010$ (**significante**).
+- `Média 50/50` vs. `BERTuguês Pretrained FT`: $\Delta = +0{,}025$, IC 95% $[-0{,}011;\,+0{,}072]$, $p = 0{,}186$ (ganho consistente em QWK, W-F1 e MAE, limitado em poder estatístico por $n = 43$).
